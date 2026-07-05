@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Angka</title>
+    
+    <!-- Modern CSS Styling -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(102, 126, 234, 0.2);
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        input[type="number"] {
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 3px solid #e9ecef;
+            border-radius: 12px;
+            width: 180px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+            transform: translateY(-3px);
+        }
+
+        .feedback-area {
+            min-height: 80px;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-success {
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+            color: #2d6a4f;
+        }
+
+        .feedback-error {
+            background: linear-gradient(135deg, #ff8b94 0%, #feaeb5 100%);
+            color: #721c24;
+        }
+
+        .feedback-info {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            color: #1a365d;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .game-container {
+                padding: 25px;
+            }
+            
+            input[type="number"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 Tebak Angka</h1>
+        <p class="subtitle">Saya memikirkan angka antara 1 sampai 100. Bisa menebaknya?</p>
+
+        <!-- Game Card -->
+        <div class="game-card">
+            <form method="POST" action="{{ url_for('tebak') }}">
+                <label for="tebakan" style="display: block; margin-bottom: 8px; font-weight: 600;">Masukkan tebakan Anda:</label>
+                <input type="number" id="tebakan" name="tebakan" min="1" max="100" 
+                       placeholder="Contoh: 50" required>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn-primary">Tebak!</button>
+                    <a href="{{ url_for('reset') }}" style="text-decoration: none;">
+                        <button type="button" class="btn-secondary">Mulai Ulang</button>
+                    </a>
+                </div>
+            </form>
+
+            <!-- Stats Display -->
+            <div class="stats">
+                <div class="stat-item">Angka Acak: <span class="stat-value">{{ angka_target }}</span></div>
+                <div class="stat-item">Tebakan Anda: <span class="stat-value">{{ tebakan_terakhir or '-' }}</span></div>
+            </div>
+
+            <!-- Feedback Area -->
+            {% if pesan %}
+                <div class="feedback-area {{ feedback_class }}">
+                    {{ pesan }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Hint Section -->
+        {% if hint %}
+        <div class="game-card" style="background: #fff3cd; border-left: 4px solid #ffc107;">
+            <strong>💡 Petunjuk:</strong> {{ hint }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
